@@ -3,3 +3,6 @@ coverage
 .env
 *.log
 **/.env
+# CodeQL en local
+/db/
+*.sarif

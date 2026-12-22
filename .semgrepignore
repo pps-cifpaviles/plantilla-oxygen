@@ -1,0 +1,3 @@
+# Casos de prueba de las reglas propias (se ejecutan con semgrep --test)
+.semgrep/
+node_modules/

@@ -1,0 +1,43 @@
+# Regla propia de Semgrep: toda ruta de la API debe pasar por authService.protect.
+#
+# Ejecutar:    semgrep scan --config .semgrep/ --error
+# Probar regla: semgrep --test .semgrep/
+#
+# Una ruta pública a propósito (login, registro...) se marca en su línea con
+#   // nosemgrep: ruta-sin-protect -- motivo
+# para que la excepción quede explícita y revisable en el pull request.
+
+rules:
+  - id: ruta-sin-protect
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      La ruta $METHOD $PATH no pasa por el middleware `protect`: cualquiera puede
+      llamarla sin token. Añade `authService.protect` antes del controlador o, si
+      la ruta debe ser pública, márcala con `// nosemgrep: ruta-sin-protect -- motivo`.
+    metadata:
+      category: security
+      cwe: "CWE-306: Missing Authentication for Critical Function"
+      owasp: "A01:2021 - Broken Access Control"
+    paths:
+      include:
+        - "Oxygen8Service/src/routes/"
+        - "rutas-protect.js"   # fichero de test de la regla
+    patterns:
+      - pattern: $ROUTER.$METHOD($PATH, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|patch|delete|all)$
+      - metavariable-regex:
+          metavariable: $ROUTER
+          regex: (?i)router$
+      # protect como middleware de la ruta (authService.protect o protect a secas)
+      - pattern-not: $ROUTER.$METHOD($PATH, ..., $AUTH.protect, ...)
+      - pattern-not: $ROUTER.$METHOD($PATH, ..., protect, ...)
+      # o aplicado a todo el router antes de declarar las rutas
+      - pattern-not-inside: |
+          $ROUTER.use(..., $AUTH.protect, ...);
+          ...
+      - pattern-not-inside: |
+          $ROUTER.use(..., protect, ...);
+          ...

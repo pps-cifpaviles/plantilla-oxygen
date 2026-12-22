@@ -1,0 +1,22 @@
+# Configuración de CodeQL para Oxygen (la usa el job `codeql` del pipeline).
+#
+# - security-extended: consultas estándar de GitHub.
+# - oxygen-queries/consultas: copias de las consultas de seguridad que entienden
+#   express-async-handler (ver oxygen-queries/AsyncHandler.qll). Sin ellas,
+#   CodeQL no ve req.body/req.params como datos del usuario y no avisa de nada.
+#
+# En local:
+#   codeql database create db --language=javascript --source-root=Oxygen8Service --overwrite
+#   codeql pack install .github/codeql/oxygen-queries
+#   codeql database analyze db codeql/javascript-queries:codeql-suites/javascript-security-extended.qls \
+#     .github/codeql/oxygen-queries/consultas --format=sarif-latest --output=codeql.sarif
+
+name: oxygen
+
+queries:
+  - uses: security-extended
+  - uses: ./.github/codeql/oxygen-queries/consultas
+
+paths:
+  - Oxygen8Service
+  - Oxygen8
